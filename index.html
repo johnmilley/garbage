@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corner Brook Garbage Collection</title>
+<title>Corner Brook Garbage Collection Schedule</title>
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -50,6 +50,7 @@
   .title { font-size: 1.1em; font-weight: 700; margin: 0 0 16px; }
   .calfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .8em; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+  #specials { display: contents; }
   #cal { white-space: nowrap; }
   #months { display: grid; gap: 24px; }
   #months.year { max-height: 70vh; overflow-y: auto; }
@@ -78,7 +79,7 @@
 </head>
 <body>
 <main>
-  <p class="title">Corner Brook Garbage Collection</p>
+  <p class="title">Corner Brook Garbage Collection Schedule</p>
   <section id="setup" class="hidden">
     <h1>Your address</h1>
     <input id="q" type="search" placeholder="e.g. 12 Main St" autocomplete="off" autocapitalize="characters">
@@ -96,7 +97,7 @@
       <div id="months"></div>
       <div class="calfoot">
         <div class="legend">
-          <span><span class="dot F"></span>Fibres</span><span><span class="dot C"></span>Containers</span><span><span class="dot S"></span>Special</span>
+          <span><span class="dot F"></span>Fibres</span><span><span class="dot C"></span>Containers</span><span id="specials"></span>
         </div>
         <button class="link" id="cal" aria-expanded="false" aria-controls="months">Full year</button>
       </div>
@@ -238,6 +239,13 @@ function render() {
 
 $('change').onclick = showSetup;
 
+// A special pickup's name in a word or two for the legend, e.g. "Fall Leaf Collection" -> "Leaves".
+function shortSpecial(s) {
+  if (/tree/i.test(s)) return 'Christmas trees';
+  if (/lea(f|ves)/i.test(s)) return 'Leaves';
+  return s.replace(/\b(collection|pick ?up|day)\b/gi, '').trim().split(/\s+/).slice(0, 2).join(' ') || s;
+}
+
 // ---- calendar: this month, or every month of the schedule; pickup days filled with their recycling colour ----
 function renderCalendar(home, today) {
   const pickups = new Map((DATA.days[home.day] || []).map(e => [e[0], e]));
@@ -249,6 +257,10 @@ function renderCalendar(home, today) {
     if (dates.at(-1) > last) last = dates.at(-1);
   }
   $('months').innerHTML = '';
+  // Legend lists only the special pickups in the months on screen, by name.
+  const shown = new Set([...pickups.values()].filter(e => e[2] && e[0] >= first && e[0].slice(0, 7) <= last.slice(0, 7)).map(e => shortSpecial(e[2])));
+  $('specials').innerHTML = '';
+  for (const s of shown) $('specials').insertAdjacentHTML('beforeend', `<span><span class="dot S"></span>${s}</span>`);
   $('months').classList.toggle('year', fullYear);
   const wd = [...Array(7)].map((_, i) => new Date(2023, 0, 1 + i).toLocaleDateString('en-CA', { weekday: 'narrow' }));
   for (let m = fromISO(first), end = fromISO(last); m <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
