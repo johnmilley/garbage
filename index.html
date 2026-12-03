@@ -16,67 +16,47 @@
     --bg: #f6f5f2; --card: #ffffff; --text: #1c1c1c; --muted: #6b6b6b; --line: #e4e2dd;
     --fib: #c9a27a; --fib-ink: #4a3218; --con: #8fd3e0; --con-ink: #0f3d47; --spc: #ffd43b; --spc-ink: #3d3000;
     --accent: #0d74bb;
-    --radius: 16px; --tag-radius: 999px; --dot-radius: 50%; --fs: 16px; --head: 34px; --width: 440px;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #141414; --card: #1f1f1f; --text: #eeeeee; --muted: #9a9a9a; --line: #2e2e2e; --accent: #5aaee8; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: var(--fs)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: var(--width); margin: 0 auto; padding: 24px 16px 40px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 24px 16px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); padding: 20px;
     display: flex; flex-direction: column; gap: 16px; }
   h1 { font-size: .94em; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
-  .when { font-size: var(--head); font-weight: 750; line-height: 1.1; margin: 0; }
+  .when { font-size: 34px; font-weight: 750; line-height: 1.1; margin: 0; }
   .date { color: var(--muted); margin: 4px 0 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips.stack { flex-direction: column; align-items: flex-start; }
-  .chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: var(--tag-radius);
+  .chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px;
     font-weight: 600; font-size: .875em; border: 1px solid var(--line); color: var(--muted); }
   .chip.big { font-size: 1.3em; padding: 10px 18px; color: var(--text); }
   .chip.F { background: var(--fib); color: var(--fib-ink); border-color: transparent; }
   .chip.C { background: var(--con); color: var(--con-ink); border-color: transparent; }
   .chip.S { background: var(--spc); color: var(--spc-ink); border-color: transparent; }
-  .card.center { text-align: center; }
-  .card.center .chips { justify-content: center; align-items: center; }
-  .chips:empty, ul:empty { display: none; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px; text-align: left; }
-  li:not(:first-child) { border-top: 1px solid var(--line); }
-  li .d { font-weight: 550; }
-  li .t { font-size: .9em; font-weight: 550; text-align: right; }
-  li .t small { display: block; font-size: .85em; font-weight: 400; color: var(--muted); }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--dot-radius); margin-right: 6px; vertical-align: 0; }
+  .chips:empty { display: none; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 0; }
   .dot.F { background: var(--fib); } .dot.C { background: var(--con); } .dot.S { background: var(--spc); }
   footer { margin-top: 18px; font-size: .8em; color: var(--muted); display: grid; gap: 6px; }
   button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
-  #q { width: 100%; font: inherit; font-size: max(17px, 1.06em); padding: 12px 14px; border-radius: calc(var(--radius) * .75);
-    border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  #q { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--text); }
   .results { margin-top: 8px; display: grid; gap: 4px; }
-  .results button { text-align: left; font: inherit; padding: 10px 14px; border-radius: calc(var(--radius) * .6); cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .results button { text-align: left; font: inherit; padding: 10px 14px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--text); }
   .results button:hover, .results button:focus { border-color: var(--accent); outline: none; }
-  .form { gap: 4px; }
-  .form h1:not(:first-child) { margin-top: 16px; }
-  .form label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
-  .form select, .form input[type=number] { font: inherit; padding: 4px 8px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--card); color: var(--text); }
-  .form input[type=number] { width: 4.5em; }
-  .form input[type=range] { width: 45%; accent-color: var(--accent); }
-  .form input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; }
-  .form li button { font: inherit; width: 2.2em; padding: 2px 0; margin-left: 4px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--text); }
-  .form li button:disabled { opacity: .3; cursor: default; }
-  #custom, #calendar { margin-top: 24px; }
   .title { font-size: 1.1em; font-weight: 700; margin: 0 0 16px; }
-  #custom footer { display: flex; justify-content: space-between; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8em; color: var(--muted); }
+  .calfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .8em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+  #cal { white-space: nowrap; }
   #months { display: grid; gap: 24px; }
+  #months.year { max-height: 70vh; overflow-y: auto; }
   .month h2 { font-size: 1em; margin: 0 0 8px; }
   .month .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
   .month .wd { font-size: .7em; font-weight: 600; color: var(--muted); padding-bottom: 2px; }
-  .cell { aspect-ratio: 1; display: grid; place-items: center; font-size: .85em; border-radius: calc(var(--radius) * .4); }
+  .cell { aspect-ratio: 1; display: grid; place-items: center; font-size: .85em; }
   .cell.F { background: var(--fib); color: var(--fib-ink); font-weight: 650; }
   .cell.C { background: var(--con); color: var(--con-ink); font-weight: 650; }
   .cell.N { border: 2px solid var(--line); font-weight: 650; }
@@ -84,6 +64,16 @@
   .cell.past { opacity: .4; }
   .cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
   .hidden { display: none; }
+  #install { position: relative; margin-top: 24px; padding: 12px 40px 12px 14px; border: 1px solid var(--line);
+    background: var(--card); font-size: .9em; }
+  #install summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  #install h3 { font-size: 1em; margin: 14px 0 4px; }
+  #install ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+  #install p { margin: 12px 0 0; color: var(--muted); }
+  #install .x { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0; border: 0;
+    background: none; color: var(--muted); font: 20px/1 system-ui, sans-serif; cursor: pointer; }
+  /* Already opened from the home screen: nothing to explain. */
+  @media (display-mode: standalone) { #install { display: none; } }
 </style>
 </head>
 <body>
@@ -97,52 +87,45 @@
 
   <section id="home" class="hidden">
     <div class="card" id="card">
-      <div data-part="head">
+      <div>
         <h1>Next pickup</h1>
         <p class="when" id="when"></p>
         <p class="date" id="date"></p>
       </div>
-      <div class="chips" data-part="tags" id="chips"></div>
-      <ul data-part="list" id="upcoming"></ul>
+      <div class="chips" id="chips"></div>
+      <div id="months"></div>
+      <div class="calfoot">
+        <div class="legend">
+          <span><span class="dot F"></span>Fibres</span><span><span class="dot C"></span>Containers</span><span><span class="dot S"></span>Special</span>
+        </div>
+        <button class="link" id="cal" aria-expanded="false" aria-controls="months">Full year</button>
+      </div>
     </div>
     <footer>
-      <div><span id="addr"></span> · Day <span id="day"></span> · <button class="link" id="change">Change</button> · <button class="link" id="cal" aria-expanded="false">Calendar</button> · <button class="link" id="customize" aria-expanded="false">Customize</button></div>
+      <div><span id="addr"></span> · Day <span id="day"></span> · <button class="link" id="change">Address</button></div>
       <div><span id="coverage"></span></div>
       
       <div id="status"></div>
     </footer>
-  </section>
-
-  <section id="calendar" class="hidden">
-    <div class="card">
-      <div class="legend">
-        <span><span class="dot F"></span>Fibres</span><span><span class="dot C"></span>Containers</span><span><span class="dot S"></span>Special pickup</span>
-      </div>
-      <div id="months"></div>
-    </div>
-  </section>
-
-  <section id="custom" class="hidden">
-    <div class="card form">
-      <h1>Colours</h1>
-      <div id="colors"></div>
-      <h1>Shapes &amp; sizes</h1>
-      <label>Corner roundness <input type="range" id="radius" min="0" max="32"></label>
-      <label>Badge shape <select id="tag"><option value="pill">Pill</option><option value="rounded">Rounded</option><option value="square">Square</option></select></label>
-      <label>Dot shape <select id="dot"><option value="circle">Circle</option><option value="square">Square</option></select></label>
-      <label>Text size <input type="range" id="text" min="13" max="24"></label>
-      <label>Headline size <input type="range" id="head" min="20" max="64"></label>
-      <label>Page width <input type="range" id="width" min="320" max="800" step="20"></label>
-      <h1>Arrangement</h1>
-      <ul id="order"></ul>
-      <label>Recycling &amp; special <select id="stack"><option value="row">Side by side</option><option value="stack">Stacked</option></select></label>
-      <label>Alignment <select id="align"><option value="left">Left</option><option value="center">Centred</option></select></label>
-      <label>Upcoming dates shown <input type="number" id="count" min="0" max="12"></label>
-    </div>
-    <footer>
-      <button class="link" id="done">Done</button>
-      <button class="link" id="reset">Restore defaults</button>
-    </footer>
+    <details id="install">
+      <summary>Turn this page into an app</summary>
+      <button class="x" id="install-x" aria-label="Hide these instructions for good">×</button>
+      <h3>iPhone or iPad</h3>
+      <ol>
+        <li>Open this page in Safari.</li>
+        <li>Tap the Share button (a square with an arrow pointing up). On newer iPhones, tap <b>•••</b> first, then <b>Share</b>.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+        <li>Tap <b>Add</b>.</li>
+      </ol>
+      <h3>Android</h3>
+      <ol>
+        <li>Open this page in Chrome.</li>
+        <li>Tap the menu (<b>⋮</b>) in the top corner.</li>
+        <li>Tap <b>Add to home screen</b> or <b>Install app</b>.</li>
+        <li>Tap <b>Install</b> (or <b>Add</b>).</li>
+      </ol>
+      <p>The app's icon is now on your home screen, and it works without internet.</p>
+    </details>
   </section>
 </main>
 
@@ -179,107 +162,12 @@ function findDay(address) {
   return null;
 }
 
-// The calendar and customize panels open under the live card, so changes can be seen as they're made.
 function show(id) {
   for (const s of ['setup', 'home']) $(s).classList.toggle('hidden', s !== id);
-  if (id === 'setup') for (const s of ['calendar', 'custom']) panel(s, false);
 }
 
-function panel(id, open) {
-  $(id).classList.toggle('hidden', !open);
-  $({ calendar: 'cal', custom: 'customize' }[id]).setAttribute('aria-expanded', open);
-}
-const isOpen = id => !$(id).classList.contains('hidden');
-
-// ---- look (colours, shapes, sizes, arrangement) ----
-const COLORS = { bg: 'Background', card: 'Card', text: 'Text', muted: 'Faded text', line: 'Lines', accent: 'Links',
-  fib: 'Fibres', con: 'Containers', spc: 'Special pickups' };
-const PARTS = { head: 'Day & date', tags: 'Recycling', list: 'Upcoming dates' };
-const LOOK = { colors: {}, radius: 16, tag: 'pill', dot: 'circle', text: 16, head: 34, width: 440,
-  order: ['head', 'tags', 'list'], stack: 'row', align: 'left', count: 5 };
-let look = { ...LOOK, ...store.get('cbg.look') };
-
-// Dark or light lettering, whichever reads better on a tag colour.
-function ink(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.6 ? '#1c1c1c' : '#ffffff';
-}
-
-function applyLook() {
-  const css = document.documentElement.style;
-  css.cssText = '';
-  for (const [k, v] of Object.entries(look.colors)) {
-    css.setProperty('--' + k, v);
-    if (['fib', 'con', 'spc'].includes(k)) css.setProperty(`--${k}-ink`, ink(v));
-  }
-  css.setProperty('--radius', look.radius + 'px');
-  css.setProperty('--tag-radius', { pill: '999px', rounded: '6px', square: '0' }[look.tag]);
-  css.setProperty('--dot-radius', look.dot === 'square' ? '2px' : '50%');
-  css.setProperty('--fs', look.text + 'px');
-  css.setProperty('--head', look.head + 'px');
-  css.setProperty('--width', look.width + 'px');
-  look.order.forEach((p, i) => document.querySelector(`#card [data-part="${p}"]`).style.order = i);
-  $('chips').classList.toggle('stack', look.stack === 'stack');
-  $('card').classList.toggle('center', look.align === 'center');
-}
-
-function saveLook() { store.set('cbg.look', look); applyLook(); render(); }
-
-function showCustom() {
-  panel('custom', true);
-  const cs = getComputedStyle(document.documentElement);
-  $('colors').innerHTML = '';
-  for (const [k, name] of Object.entries(COLORS)) {
-    const label = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'color';
-    input.value = cs.getPropertyValue('--' + k).trim();
-    input.oninput = () => { look.colors = { ...look.colors, [k]: input.value }; saveLook(); };
-    label.append(name, input);
-    $('colors').appendChild(label);
-  }
-  for (const k of ['radius', 'tag', 'dot', 'text', 'head', 'width', 'stack', 'align', 'count']) $(k).value = look[k];
-  renderOrder();
-}
-
-for (const k of ['radius', 'tag', 'dot', 'text', 'head', 'width', 'stack', 'align', 'count']) {
-  $(k).addEventListener('input', () => {
-    const el = $(k);
-    if (el.type === 'number' || el.type === 'range') {
-      if (el.value === '') return;
-      look[k] = Math.max(+el.min, Math.min(+el.max, Number(el.value)));
-    } else look[k] = el.value;
-    saveLook();
-  });
-}
-
-function renderOrder() {
-  $('order').innerHTML = '';
-  look.order.forEach((p, i) => {
-    const li = document.createElement('li');
-    const btns = document.createElement('span');
-    for (const [label, to] of [['↑', i - 1], ['↓', i + 1]]) {
-      const b = document.createElement('button');
-      b.textContent = label;
-      b.setAttribute('aria-label', `Move ${PARTS[p]} ${label === '↑' ? 'up' : 'down'}`);
-      b.disabled = to < 0 || to >= look.order.length;
-      b.onclick = () => {
-        const order = [...look.order];
-        [order[i], order[to]] = [order[to], order[i]];
-        look.order = order;
-        saveLook();
-        renderOrder();
-      };
-      btns.appendChild(b);
-    }
-    li.append(PARTS[p], btns);
-    $('order').appendChild(li);
-  });
-}
-
-$('customize').onclick = () => isOpen('custom') ? panel('custom', false) : showCustom();
-$('done').onclick = () => panel('custom', false);
-$('reset').onclick = () => { look = { ...LOOK }; store.set('cbg.look', null); applyLook(); showCustom(); };
+// The card shows this month's calendar; "Full year" expands it to every month of the schedule.
+let fullYear = false;
 
 // ---- setup ----
 function showSetup() {
@@ -328,13 +216,12 @@ function render() {
     $('status').textContent = 'This schedule is almost over. ' + ASK;
   }
 
-  if (isOpen('calendar')) renderCalendar(home, today);
+  renderCalendar(home, today);
 
   if (!upcoming.length) {
     $('when').textContent = 'No dates left';
     $('date').textContent = SHARED ? ASK : 'Tap “Check for new schedule” below.';
     $('chips').innerHTML = '';
-    $('upcoming').innerHTML = '';
     return;
   }
 
@@ -347,30 +234,24 @@ function render() {
   if (type) chip(type + ' big', TYPES[type]);
   else chip('big', 'No recycling');
   if (special) chip('S', special);
-
-  $('upcoming').innerHTML = '';
-  for (const [d, t, s] of upcoming.slice(1, 1 + look.count)) {
-    const li = document.createElement('li');
-    li.innerHTML = '<span class="d"></span><span class="t"></span>';
-    li.querySelector('.d').textContent = fmt(d, { weekday: 'short', month: 'short', day: 'numeric' });
-    const tEl = li.querySelector('.t');
-    if (t) { const dot = document.createElement('span'); dot.className = 'dot ' + t; tEl.appendChild(dot); }
-    tEl.append(t ? TYPES[t] : 'No recycling');
-    if (s) { const sm = document.createElement('small'); sm.textContent = s; tEl.appendChild(sm); }
-    $('upcoming').appendChild(li);
-  }
 }
 
 $('change').onclick = showSetup;
 
-// ---- calendar: every month of the schedule, pickup days filled with their recycling colour ----
+// ---- calendar: this month, or every month of the schedule; pickup days filled with their recycling colour ----
 function renderCalendar(home, today) {
   const pickups = new Map((DATA.days[home.day] || []).map(e => [e[0], e]));
   const dates = [...pickups.values()].filter(e => e[1] || e[2]).map(e => e[0]).sort();  // skips leftover untyped dates from the year before
+  const thisMonth = today.slice(0, 8) + '01';
+  let first = thisMonth, last = today;
+  if (fullYear && dates.length) {
+    if (dates[0] < first) first = dates[0].slice(0, 8) + '01';
+    if (dates.at(-1) > last) last = dates.at(-1);
+  }
   $('months').innerHTML = '';
-  if (!dates.length) return;
+  $('months').classList.toggle('year', fullYear);
   const wd = [...Array(7)].map((_, i) => new Date(2023, 0, 1 + i).toLocaleDateString('en-CA', { weekday: 'narrow' }));
-  for (let m = fromISO(dates[0].slice(0, 8) + '01'), end = fromISO(dates.at(-1)); m <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+  for (let m = fromISO(first), end = fromISO(last); m <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
     const box = document.createElement('div');
     box.className = 'month';
     box.id = 'm-' + toISO(m).slice(0, 7);
@@ -394,15 +275,18 @@ function renderCalendar(home, today) {
 }
 
 $('cal').onclick = () => {
-  const open = !isOpen('calendar');
-  panel('calendar', open);
-  if (!open) return;
+  fullYear = !fullYear;
+  $('cal').textContent = fullYear ? 'This month' : 'Full year';
+  $('cal').setAttribute('aria-expanded', fullYear);
   render();
-  const today = toISO(new Date());
-  $('m-' + today.slice(0, 7))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const box = $('months'), cur = $('m-' + toISO(new Date()).slice(0, 7));
+  if (fullYear && cur) box.scrollTop = cur.getBoundingClientRect().top - box.getBoundingClientRect().top;
 };
 
-applyLook();
+// Install instructions, until x'd away for good.
+if (store.get('cbg.noInstall') || navigator.standalone) $('install').remove();
+else $('install-x').onclick = () => { store.set('cbg.noInstall', true); $('install').remove(); };
+
 render();
 </script>
 
