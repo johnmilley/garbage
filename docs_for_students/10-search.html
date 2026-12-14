@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A search box</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="10-search">
+<main>
+<h1>A search box</h1>
+<p>The app needs to know your street. Scrolling through thousands of addresses would be awful, so it narrows them down as you type. A text box sends an <code>input</code> event for every letter:</p>
+<pre data-lang="js">
+searchBox.addEventListener('input', () =&gt; {
+  console.log(searchBox.value);
+});
+</pre>
+<p>Text has useful tools too:</p>
+<pre data-lang="js">
+'12 Maple St'.toUpperCase()
+// '12 MAPLE ST'
+
+'12 MAPLE ST'.includes('MAP')
+// true: it is in there
+
+'MAPLE'.startsWith('MA')
+// true
+
+'12 MAPLE'.split(' ')
+// ['12', 'MAPLE']
+</pre>
+
+<section class="play" data-base data-tab="js">
+<h2>Try it</h2>
+<p>Type <code>maple</code> in the result. Then type <code>2</code>, and then <code>maple 12</code>. Two things are not quite right. What are they?</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Your address</h1>
+  <input id="address-search" autocomplete="off">
+  <div id="results"></div>
+</div>
+</script>
+<script type="text/plain" class="js">
+const searchBox = document.getElementById('address-search');
+const results = document.getElementById('results');
+
+searchBox.addEventListener('input', () => {
+  const typed = searchBox.value.toUpperCase();
+  const matches = addresses.filter(
+    address => address.includes(typed)
+  );
+
+  results.innerHTML = '';
+  for (const address of matches) {
+    const row = document.createElement('p');
+    row.textContent = address;
+    results.append(row);
+  }
+});
+</script>
+<script type="text/plain" class="given js">
+const addresses = [
+  '2 BIRCH RD', '12 BIRCH RD',
+  '7 HARBOUR VIEW', '20 HARBOUR VIEW',
+  '1 MAPLE ST', '2 MAPLE ST', '12 MAPLE ST',
+  '21 MAPLE ST', '112 MAPLE ST',
+  '3 MAPLEWOOD CRES',
+  '12 SPRUCE LANE', '40 SPRUCE LANE',
+];
+</script>
+</section>
+
+<p>Typing <code>2</code> also finds 12 and 112, and <code>maple 12</code> finds nothing because the words are in the other order. The fix: split both into words. An address matches when <b>every</b> typed word is the start of <b>some</b> word in the address. JavaScript has exactly those tools:</p>
+<pre data-lang="js">
+const ages = [8, 11, 15];
+
+ages.every(age =&gt; age &gt; 10)
+// false: 8 is not
+
+ages.some(age =&gt; age &gt; 10)
+// true: at least one is
+</pre>
+
+<section class="play" data-base data-tab="js">
+<h2>Your turn</h2>
+<p>Fix <code>addressMatches</code>. Then keep the list short, and say so when nothing is found.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Your address</h1>
+  <input id="address-search" autocomplete="off">
+  <div id="results"></div>
+</div>
+</script>
+<script type="text/plain" class="js">
+const searchBox = document.getElementById('address-search');
+const results = document.getElementById('results');
+
+function addressMatches(address, typed) {
+  const typedWords = typed.toUpperCase().trim().split(' ');
+  const addressWords = address.split(' ');
+
+  // 1. Use every, some and startsWith here instead.
+  return address.includes(typed.toUpperCase());
+}
+
+searchBox.addEventListener('input', () => {
+  results.innerHTML = '';
+  if (searchBox.value.trim() === '') {
+    return;
+  }
+
+  const matches = addresses.filter(
+    address => addressMatches(address, searchBox.value)
+  );
+
+  // 2. Show only the first 5 matches.
+  for (const address of matches) {
+    const row = document.createElement('p');
+    row.textContent = address;
+    results.append(row);
+  }
+
+  // 3. If there are no matches, say "No match."
+});
+</script>
+<script type="text/plain" class="solution js">
+const searchBox = document.getElementById('address-search');
+const results = document.getElementById('results');
+
+function addressMatches(address, typed) {
+  const typedWords = typed.toUpperCase().trim().split(' ');
+  const addressWords = address.split(' ');
+
+  return typedWords.every(
+    typedWord => addressWords.some(
+      addressWord => addressWord.startsWith(typedWord)
+    )
+  );
+}
+
+searchBox.addEventListener('input', () => {
+  results.innerHTML = '';
+  if (searchBox.value.trim() === '') {
+    return;
+  }
+
+  const matches = addresses.filter(
+    address => addressMatches(address, searchBox.value)
+  );
+
+  for (const address of matches.slice(0, 5)) {
+    const row = document.createElement('p');
+    row.textContent = address;
+    results.append(row);
+  }
+
+  if (matches.length === 0) {
+    results.textContent = 'No match.';
+  }
+});
+</script>
+<script type="text/plain" class="given js">
+const addresses = [
+  '2 BIRCH RD', '12 BIRCH RD',
+  '7 HARBOUR VIEW', '20 HARBOUR VIEW',
+  '1 MAPLE ST', '2 MAPLE ST', '12 MAPLE ST',
+  '21 MAPLE ST', '112 MAPLE ST',
+  '3 MAPLEWOOD CRES',
+  '12 SPRUCE LANE', '40 SPRUCE LANE',
+];
+</script>
+<script type="text/plain" class="checks">[
+  ['“2 maple” finds 2 MAPLE ST, but not 12 or 112', t => addressMatches('2 MAPLE ST', '2 maple') && !addressMatches('12 MAPLE ST', '2 maple') && !addressMatches('112 MAPLE ST', '2 maple')],
+  ['“maple 12” works, in any order', t => addressMatches('12 MAPLE ST', 'maple 12') && !addressMatches('12 SPRUCE LANE', 'maple 12')],
+  ['Never show more than 5 results. Try matches.slice(0, 5)', t => { t.type('#address-search', 'ma'); const n = t.el('#results').children.length; t.type('#address-search', '2 birch'); return n === 5 && t.el('#results').children.length >= 1; }],
+  ['When nothing is found, say “No match.”', t => { t.type('#address-search', 'zzz'); const none = /^no match\.?$/i.test(t.text('#results')); t.type('#address-search', '7'); return none && t.text('#results') === '7 HARBOUR VIEW'; }],
+]</script>
+</section>
+
+<p class="note"><b>Stay safe:</b> put words on the page with <code>textContent</code>, not <code>innerHTML</code>. With <code>innerHTML</code>, text that came from someone else could contain tags, and the browser would run them.</p>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">function addressMatches</code>. The results there are buttons, so you can tap one to choose it.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

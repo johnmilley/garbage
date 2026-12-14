@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working without internet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="12-offline">
+<main>
+<h1>Working without internet</h1>
+<p>Two small files turn a web page into an app on someone’s phone:</p>
+<ul>
+  <li>The <b>manifest</b> (<code>manifest.webmanifest</code>) gives the app’s name, icon and colours, so it can sit on the home screen.</li>
+  <li>The <b>service worker</b> (<code>sw.js</code>) is a helper that stands between the page and the internet. It keeps copies of the files in a <b>cache</b> and hands them over when there is no signal.</li>
+</ul>
+<p>A real service worker needs a real website, so here is a pretend phone instead. The thinking is the same.</p>
+
+<h2>Waiting for things</h2>
+<p>Getting a page from the internet takes time. So you get a <b>promise</b> first: “I’ll have this for you later.” There are two ways to use one:</p>
+<pre data-lang="js">
+// Stop here until the page arrives.
+const page = await getFromInternet(address);
+
+// Or carry on now, and do something when it arrives.
+getFromInternet(address).then(page =&gt; {
+  console.log('It came!', page);
+});
+</pre>
+<p>You can only use <code>await</code> inside a function marked <code>async</code>. If there is no internet, the promise fails. <code>.catch(...)</code> says what to do then.</p>
+
+<section class="play" data-base data-tab="js">
+<h2>Your turn</h2>
+<p>At first the app just asks the internet every time. Press <b>Go offline</b>, then <b>Open the app</b>: it breaks. Make <code>answer</code> do what the real app does:</p>
+<ul>
+  <li>If there is a saved copy, hand it over right away. That is fast, and it works with no signal.</li>
+  <li>Either way, also ask the internet, and save what comes back for next time.</li>
+</ul>
+<script type="text/plain" class="js">
+// You can use:
+//
+// cache.get(address)
+//   the saved copy, or undefined if there is none
+//
+// cache.set(address, page)
+//   save a copy
+//
+// getFromInternet(address)
+//   a promise of the newest page; fails when offline
+
+async function answer(address) {
+  return getFromInternet(address);
+}
+</script>
+<script type="text/plain" class="solution js">
+async function answer(address) {
+  const savedCopy = cache.get(address);
+
+  const freshCopy = getFromInternet(address).then(page => {
+    cache.set(address, page);
+    return page;
+  });
+
+  if (savedCopy) {
+    // Offline? Never mind, there is a saved copy.
+    freshCopy.catch(() => {});
+    return savedCopy;
+  }
+
+  return freshCopy;
+}
+</script>
+<script type="text/plain" class="given html">
+<div class="card">
+  <p class="when" id="screen">(closed)</p>
+  <p class="date" id="status"></p>
+  <button id="open">Open the app</button>
+  <button id="signal">Go offline</button>
+  <button id="change">City changes the schedule</button>
+</div>
+</script>
+<script type="text/plain" class="given js">
+const cache = new Map();
+let isOnline = true;
+let scheduleYear = 2026;
+
+const screenText = document.getElementById('screen');
+const statusText = document.getElementById('status');
+const openButton = document.getElementById('open');
+const signalButton = document.getElementById('signal');
+const changeButton = document.getElementById('change');
+
+async function getFromInternet(address) {
+  await new Promise(done => setTimeout(done, 80));
+  if (!isOnline) {
+    throw new Error('No internet');
+  }
+  return `${scheduleYear} schedule`;
+}
+
+openButton.onclick = async () => {
+  screenText.textContent = '...';
+  try {
+    screenText.textContent = await answer('/');
+  } catch {
+    screenText.textContent = 'No internet :(';
+  }
+};
+
+signalButton.onclick = () => {
+  isOnline = !isOnline;
+};
+
+changeButton.onclick = () => {
+  scheduleYear++;
+};
+
+function showStatus() {
+  const signal = isOnline ? 'Online' : 'Offline';
+  const savedCopy = cache.get('/') || 'none';
+  statusText.textContent = `${signal}. The website has the `
+    + `${scheduleYear} schedule. Saved copy: ${savedCopy}.`;
+  signalButton.textContent =
+    isOnline ? 'Go offline' : 'Go online';
+}
+
+setInterval(showStatus, 100);
+showStatus();
+</script>
+<script type="text/plain" class="checks">[
+  ['The first time, online, it gets the page from the internet', async t => { cache.clear(); isOnline = true; scheduleYear = 2026; return await answer('/') === '2026 schedule'; }],
+  ['That page is saved in the cache', async t => { cache.clear(); isOnline = true; scheduleYear = 2026; await answer('/'); await t.wait(150); return cache.get('/') === '2026 schedule'; }],
+  ['After that, it opens with no internet', async t => { cache.clear(); isOnline = true; scheduleYear = 2026; await answer('/'); await t.wait(150); isOnline = false; const page = await answer('/'); await t.wait(150); isOnline = true; return page === '2026 schedule'; }],
+  ['When the city changes the schedule, the second time you open the app shows it', async t => { cache.clear(); isOnline = true; scheduleYear = 2026; await answer('/'); await t.wait(150); scheduleYear = 2027; const first = await answer('/'); await t.wait(150); const second = await answer('/'); return first === '2026 schedule' && second === '2027 schedule'; }],
+]</script>
+</section>
+
+<p>The last one explains something odd about the real app: after a change, phones show it the <em>second</em> time they open it. The first time, they get the saved copy while the new one is being fetched.</p>
+
+<h2>In the real app</h2>
+<p>Open <code>sw.js</code> and find <code class="find">async function answer</code>. It has a <code class="find">savedCopy</code> and a <code class="find">freshCopy</code>, just like yours.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

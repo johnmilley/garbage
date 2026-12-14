@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS: how it looks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="02-css">
+<main>
+<h1>CSS: how it looks</h1>
+<p><b>CSS</b> is a list of rules. Each rule picks some things on the page, then says how they should look.</p>
+<pre data-lang="css">
+.card {
+  padding: 20px;
+  background: #ffffff;
+}
+</pre>
+<ul>
+  <li><code>.card</code> picks everything with <code>class="card"</code>. The dot means “class”. For an id you use <code>#</code>, and for a tag you use just its name, such as <code>h1</code>.</li>
+  <li><code>padding</code> is space inside the box, between the edge and the words. <code>margin</code> is space outside it.</li>
+  <li><code>#ffffff</code> is white. Colours are written as amounts of red, green and blue.</li>
+</ul>
+
+<section class="play" data-tweak>
+<h2>Try it</h2>
+<p>Move the sliders and watch two things: the picture, and the numbers in the code. They are the same thing. You can also type in the code.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Next pickup</h1>
+  <p class="when">Tomorrow</p>
+</div>
+</script>
+<script type="text/plain" class="css">
+body {
+  background: #eaf1f5;
+  font-family: sans-serif;
+}
+
+.card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 0px;
+}
+
+h1 {
+  font-size: 15px;
+}
+
+.when {
+  color: #10263a;
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0;
+}
+</script>
+</section>
+
+<section class="play" data-tab="css">
+<h2>Your turn</h2>
+<p>The app shows Fibres on tan and Containers on blue. Both are chips, so both have the class <code>chip</code>. Each also has a second class for its colour. Put what they share in <code>.chip</code>, and what is different in <code>.fibres</code> and <code>.containers</code>.</p>
+<script type="text/plain" class="html">
+<span class="chip fibres">Fibres</span>
+<span class="chip containers">Containers</span>
+</script>
+<script type="text/plain" class="css">
+body {
+  font-family: sans-serif;
+}
+
+.chip {
+  display: inline-block;
+}
+
+.fibres {
+}
+
+.containers {
+}
+</script>
+<script type="text/plain" class="solution css">
+body {
+  font-family: sans-serif;
+}
+
+.chip {
+  display: inline-block;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+
+.fibres {
+  background: #d9b382;
+}
+
+.containers {
+  background: #5fb4d6;
+}
+</script>
+<script type="text/plain" class="checks">[
+  ['Give every chip at least 8px of padding on all sides', t => t.all('.chip').every(c => ['Top', 'Right', 'Bottom', 'Left'].every(s => parseFloat(t.css(c, 'padding' + s)) >= 8))],
+  ['Make the chip lettering bolder: font-weight 600 or more', t => t.all('.chip').every(c => t.css(c, 'fontWeight') >= 600)],
+  ['Make the Fibres background #d9b382', t => t.css('.fibres', 'backgroundColor') === 'rgb(217, 179, 130)'],
+  ['Make the Containers background #5fb4d6', t => t.css('.containers', 'backgroundColor') === 'rgb(95, 180, 214)'],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">.chip {</code>. It is the same idea: one rule for what chips share, and short ones for each colour.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

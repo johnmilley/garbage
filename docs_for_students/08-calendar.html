@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing a calendar with a loop</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="08-calendar">
+<main>
+<h1>Drawing a calendar with a loop</h1>
+<p>Nobody types out 31 days. A <b>loop</b> repeats the same steps with a new number each time:</p>
+<pre data-lang="js">
+for (let day = 1; day &lt;= 31; day++) {
+  console.log(day);
+}
+</pre>
+<p>Read it as: start at 1, keep going while it is 31 or less, and add 1 after each turn. To put something new on the page, you make it, fill it in, and add it:</p>
+<pre data-lang="js">
+const cell = document.createElement('span');
+cell.textContent = day;
+grid.append(cell);
+</pre>
+
+<section class="play" data-base data-tab="js">
+<h2>Try it</h2>
+<p>Change the <code>31</code>. Put <code>day += 7</code> in place of <code>day++</code>, and then put it back. Then remove the <code>++</code> so the loop never ends, and see how this page catches it. (A normal page would freeze.)</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <div class="grid" id="grid"></div>
+</div>
+</script>
+<script type="text/plain" class="js">
+const grid = document.getElementById('grid');
+
+for (let day = 1; day <= 31; day++) {
+  const cell = document.createElement('span');
+  cell.className = 'cell';
+  cell.textContent = day;
+
+  // day % 7 is what is left over after dividing by 7.
+  // When nothing is left over, it is a 7th day.
+  if (day % 7 === 0) {
+    cell.classList.add('fibres');
+  }
+
+  grid.append(cell);
+}
+</script>
+</section>
+
+<h2>Starting on the right weekday</h2>
+<p>January 2027 starts on a Friday. Its first row needs five empty boxes before the 1: Sunday to Thursday. Friday’s number is 5, so the number of empty boxes is just <code>firstDay.getDay()</code>.</p>
+<p>For the pickups, a <b>Map</b> is a lookup table. You give it a date, and it gives you the type:</p>
+<pre data-lang="js">
+typeByDate.get('2027-01-08')
+// 'containers'
+
+typeByDate.get('2027-01-09')
+// undefined: no pickup
+</pre>
+
+<section class="play" data-base data-tab="js">
+<h2>Your turn</h2>
+<p>Finish <code>renderMonth</code> so it works for any month. Then change the last line to draw February, which is month 1.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h2 id="title"></h2>
+  <div class="grid" id="grid"></div>
+</div>
+</script>
+<script type="text/plain" class="js">
+function renderMonth(year, month) {
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = countDays(year, month);
+  showTitle(firstDay);
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';   // clear the old month
+
+  // 1. Add the empty boxes here, with a loop.
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cell = document.createElement('span');
+    cell.className = 'cell';
+    cell.textContent = day;
+
+    const date = toDateText(new Date(year, month, day));
+
+    // 2. Look up date in typeByDate. If there is a
+    //    pickup, add its type to the cell as a class.
+
+    grid.append(cell);
+  }
+}
+
+renderMonth(2027, 0);
+</script>
+<script type="text/plain" class="solution js">
+function renderMonth(year, month) {
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = countDays(year, month);
+  showTitle(firstDay);
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';   // clear the old month
+
+  for (let box = 0; box < firstDay.getDay(); box++) {
+    grid.append(document.createElement('span'));
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cell = document.createElement('span');
+    cell.className = 'cell';
+    cell.textContent = day;
+
+    const date = toDateText(new Date(year, month, day));
+    const type = typeByDate.get(date);
+    if (type) {
+      cell.classList.add(type);
+    }
+
+    grid.append(cell);
+  }
+}
+
+renderMonth(2027, 0);
+</script>
+<script type="text/plain" class="given js">
+const typeByDate = new Map([
+  ['2027-01-08', 'containers'],
+  ['2027-01-15', 'fibres'],
+  ['2027-01-22', 'containers'],
+  ['2027-01-29', 'fibres'],
+  ['2027-02-05', 'containers'],
+  ['2027-02-12', 'fibres'],
+  ['2027-02-19', 'containers'],
+]);
+
+// Day 0 of next month is the last day of this month.
+function countDays(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function showTitle(date) {
+  const title = document.getElementById('title');
+  title.textContent = date.toLocaleDateString('en-CA', {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function twoDigits(number) {
+  return String(number).padStart(2, '0');
+}
+
+function toDateText(date) {
+  const year = date.getFullYear();
+  const month = twoDigits(date.getMonth() + 1);
+  const day = twoDigits(date.getDate());
+  return `${year}-${month}-${day}`;
+}
+</script>
+<script type="text/plain" class="checks">[
+  ['January 1 sits in the Friday column, after 5 empty boxes', t => { renderMonth(2027, 0); return [...t.el('#grid').children].findIndex(c => c.textContent.trim() === '1') === 5; }],
+  ['August 2027 starts on a Sunday, so it has no empty boxes', t => { renderMonth(2027, 0); const january = t.el('#grid').children.length; renderMonth(2027, 7); return january === 36 && t.el('#grid').children.length === 31; }],
+  ['January 15 is a Fibres day, and January 22 is Containers', t => { renderMonth(2027, 0); const on = n => t.all('.cell').find(c => c.textContent === n).classList; return on('15').contains('fibres') && on('22').contains('containers'); }],
+  ['Days with no pickup have no colour', t => { renderMonth(2027, 0); return t.all('.cell.fibres, .cell.containers').length === 4 && !t.el('.cell.undefined'); }],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">function renderMonth</code>. It is this lesson with the weekday names added. The cells are made in <code class="find">function dayCell</code>, which also fades past days and marks today.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

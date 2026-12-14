@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists of data</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="06-data">
+<main>
+<h1>Lists of data</h1>
+<p>An <b>object</b> keeps facts that belong together, each with a name. You get one out with a dot:</p>
+<pre data-lang="js">
+const pickup = {
+  date: '2027-01-08',
+  type: 'containers',
+};
+
+pickup.date
+// '2027-01-08'
+
+pickup.type
+// 'containers'
+</pre>
+<p>An <b>array</b> is a list, in square brackets. The schedule is an array of pickups. Counting starts at <b>0</b>, so <code>pickups[0]</code> is the first one.</p>
+<p>Arrays come with tools. Each one takes a small function, written with an arrow, and tries it on every item:</p>
+<pre data-lang="js">
+// A new list with only the fibres pickups
+pickups.filter(pickup =&gt; pickup.type === 'fibres')
+
+// The first fibres pickup
+pickups.find(pickup =&gt; pickup.type === 'fibres')
+
+// A new list with just the dates
+pickups.map(pickup =&gt; pickup.date)
+</pre>
+
+<section class="play" data-base data-tab="js">
+<h2>Try it</h2>
+<p>Show only the containers. Then show only the pickups with a date of <code>'2027-01-22'</code> or later.</p>
+<script type="text/plain" class="html">
+<div class="card" id="card"></div>
+</script>
+<script type="text/plain" class="js">
+const pickups = [
+  { date: '2027-01-08', type: 'containers' },
+  { date: '2027-01-15', type: 'fibres' },
+  { date: '2027-01-22', type: 'containers' },
+  { date: '2027-01-29', type: 'fibres' },
+  { date: '2027-02-05', type: 'containers' },
+];
+
+const chosen = pickups.filter(
+  pickup => pickup.type === 'fibres'
+);
+
+const card = document.getElementById('card');
+
+for (const pickup of chosen) {
+  const row = document.createElement('p');
+  row.className = pickup.type;
+  row.textContent = pickup.date;
+  card.append(row);
+}
+
+console.log(chosen.length, 'pickups');
+</script>
+</section>
+
+<section class="play" data-base data-tab="js" data-date="2027-01-12">
+<h2>Your turn</h2>
+<p>Find the next pickup: the first one that is today or later. Dates written as year-month-day sort like words in a dictionary, so you can compare them with <code>&gt;=</code>. Change the “pretend” date to test yours.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Next pickup</h1>
+  <p class="when" id="when"></p>
+  <p class="date" id="type"></p>
+</div>
+</script>
+<script type="text/plain" class="js">
+function findNextPickup(pickups, today) {
+  return pickups[0];
+}
+
+const nextPickup = findNextPickup(schedule, today);
+
+const when = document.getElementById('when');
+const type = document.getElementById('type');
+
+if (nextPickup) {
+  when.textContent = nextPickup.date;
+  type.textContent = nextPickup.type;
+} else {
+  when.textContent = 'No dates left';
+}
+</script>
+<script type="text/plain" class="solution js">
+function findNextPickup(pickups, today) {
+  return pickups.find(pickup => pickup.date >= today);
+}
+
+const nextPickup = findNextPickup(schedule, today);
+
+const when = document.getElementById('when');
+const type = document.getElementById('type');
+
+if (nextPickup) {
+  when.textContent = nextPickup.date;
+  type.textContent = nextPickup.type;
+} else {
+  when.textContent = 'No dates left';
+}
+</script>
+<script type="text/plain" class="given js">
+const schedule = [
+  { date: '2027-01-08', type: 'containers' },
+  { date: '2027-01-15', type: 'fibres' },
+  { date: '2027-01-22', type: 'containers' },
+  { date: '2027-01-29', type: 'fibres' },
+  { date: '2027-02-05', type: 'containers' },
+];
+
+// Today as text, like '2027-01-12'. Lesson 7 explains this.
+const now = new Date();
+const year = now.getFullYear();
+const month = String(now.getMonth() + 1).padStart(2, '0');
+const day = String(now.getDate()).padStart(2, '0');
+const today = `${year}-${month}-${day}`;
+</script>
+<script type="text/plain" class="checks">[
+  ['On January 12, the next pickup is January 15', t => findNextPickup(schedule, '2027-01-12').date === '2027-01-15' && t.text('#when') === '2027-01-15'],
+  ['On a pickup day, it gives that same day', t => findNextPickup(schedule, '2027-01-22').date === '2027-01-22'],
+  ['It works in the next month too', t => findNextPickup(schedule, '2027-01-30').date === '2027-02-05'],
+  ['When the schedule runs out, it gives undefined, and the page says “No dates left”', t => findNextPickup(schedule, '2027-03-01') === undefined],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">const nextPickup</code>: the same <code>find</code>. To save space, the file stores each pickup as a short list, and <code class="find">function pickupsFor</code> turns those lists into objects like the ones here.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

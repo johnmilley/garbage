@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript: making it do things</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="05-javascript">
+<main>
+<h1>JavaScript: making it do things</h1>
+<p>HTML and CSS sit still. <b>JavaScript</b> is a list of instructions the browser follows, so the page can work things out and change.</p>
+<pre data-lang="js">
+// Find the thing with id="chip" and give it a name.
+const chip = document.getElementById('chip');
+
+// Change its words.
+chip.textContent = 'Containers';
+</pre>
+<p>Use <code>const</code> for a name that will always mean the same thing, and <code>let</code> for one that will change. <code>console.log(...)</code> prints a message under the result. It is the best way to see what your code is thinking.</p>
+<p>Pick names that say what they hold. <code>sleeps</code> is better than <code>s</code>, because you will read your code many more times than you write it.</p>
+
+<section class="play" data-base>
+<h2>Try it</h2>
+<p>Change the day and the number. Then misspell <code>textContent</code> or leave out a quote. If there is a red message, it tells you which line to look at.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p class="when" id="when"></p>
+  <p class="date" id="date"></p>
+</div>
+</script>
+<script type="text/plain" class="js">
+const day = 'Friday';
+const sleeps = 3;
+
+const when = document.getElementById('when');
+when.textContent = day;
+
+// Backquotes let you drop values into a sentence.
+const date = document.getElementById('date');
+date.textContent = `${sleeps} sleeps to go`;
+
+console.log('The day is', day);
+</script>
+</section>
+
+<h2>Functions</h2>
+<p>A <b>function</b> is a small machine: something goes in, and <code>return</code> sends an answer out. You write it once and use it as often as you like.</p>
+<pre data-lang="js">
+function ticketPrice(age) {
+  if (age &lt; 5) {
+    return 'free';
+  }
+  return '$8';
+}
+
+ticketPrice(3);
+// 'free'
+
+ticketPrice(40);
+// '$8'
+</pre>
+<p>To ask “are these the same?”, use three equals signs: <code>if (age === 5)</code>.</p>
+
+<section class="play" data-base data-tab="js">
+<h2>Your turn</h2>
+<p>The city’s schedule says <code>F</code>, <code>C</code>, or nothing at all. People need real words. Finish the function, then use it to fill in the chip.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p class="when">Tomorrow</p>
+  <p class="date">Friday, January 8</p>
+  <span class="chip" id="chip"></span>
+</div>
+</script>
+<script type="text/plain" class="js">
+function typeLabel(letter) {
+  return '???';
+}
+
+const chip = document.getElementById('chip');
+
+// 1. Put the label for 'C' in the chip.
+
+// 2. Give the chip the class 'containers', for its colour.
+
+console.log(typeLabel('F'));
+console.log(typeLabel('C'));
+console.log(typeLabel(''));
+</script>
+<script type="text/plain" class="solution js">
+function typeLabel(letter) {
+  if (letter === 'F') {
+    return 'Fibres';
+  }
+  if (letter === 'C') {
+    return 'Containers';
+  }
+  return 'No recycling';
+}
+
+const chip = document.getElementById('chip');
+
+chip.textContent = typeLabel('C');
+chip.classList.add('containers');
+
+console.log(typeLabel('F'));
+console.log(typeLabel('C'));
+console.log(typeLabel(''));
+</script>
+<script type="text/plain" class="checks">[
+  ["typeLabel('F') returns 'Fibres'", t => typeLabel('F') === 'Fibres'],
+  ["typeLabel('C') returns 'Containers'", t => typeLabel('C') === 'Containers'],
+  ["typeLabel('') returns 'No recycling'", t => typeLabel('') === 'No recycling'],
+  ['The chip on the page says Containers', t => t.text('#chip') === 'Containers'],
+  ["The chip turns blue. Try chip.classList.add('containers')", t => t.css('#chip', 'backgroundColor') === 'rgb(95, 180, 214)'],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">const TYPE_LABELS</code>. Instead of two <code>if</code>s, it uses an object as a lookup table. Next lesson: objects and lists.</p>
+<p>You will also see <code class="find">byId(</code> everywhere. It is a one-line function the app made, because <code>document.getElementById</code> is long to type so often.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

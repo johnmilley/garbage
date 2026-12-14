@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rows and grids</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="04-layout">
+<main>
+<h1>Rows and grids</h1>
+<p>Normally things on a page stack from top to bottom. Two CSS tools line them up differently:</p>
+<ul>
+  <li><b>Flex</b> puts things in a row. Good for buttons and labels.</li>
+  <li><b>Grid</b> puts things in rows <em>and</em> columns. Good for calendars.</li>
+</ul>
+<p>You put the rule on the <em>container</em>, and the things inside it fall into place.</p>
+
+<section class="play" data-base data-tab="css" data-tweak>
+<h2>Try it: flex</h2>
+<p>Change <code>space-between</code> to <code>center</code>, <code>flex-start</code> or <code>space-around</code>. Then change <code>row</code> to <code>column</code>.</p>
+<script type="text/plain" class="html">
+<div class="buttons">
+  <button>Squares</button>
+  <button>Circles</button>
+  <button>List</button>
+</div>
+</script>
+<script type="text/plain" class="css">
+.buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  background: #ffffff;
+}
+</script>
+</section>
+
+<p>For a grid, you say how many columns you want. <code>1fr</code> means “one equal share of the space”, so this makes three equal columns:</p>
+<pre data-lang="css">
+grid-template-columns: repeat(3, 1fr);
+</pre>
+
+<section class="play" data-tab="css">
+<h2>Your turn</h2>
+<p>Here are the days of a month, all in a heap. Make them a calendar.</p>
+<script type="text/plain" class="html">
+<div class="grid" id="month"></div>
+</script>
+<script type="text/plain" class="css">
+body {
+  font-family: sans-serif;
+}
+
+.grid {
+}
+
+.cell {
+  background: #eaf1f5;
+}
+</script>
+<script type="text/plain" class="solution css">
+body {
+  font-family: sans-serif;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cell {
+  background: #eaf1f5;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+</script>
+<script type="text/plain" class="given js">
+// Makes the 31 days, so you don't have to type them.
+// Lesson 8 shows how this works.
+const month = document.getElementById('month');
+
+for (let day = 1; day <= 31; day++) {
+  const cell = document.createElement('span');
+  cell.className = 'cell';
+  cell.textContent = day;
+  month.append(cell);
+}
+</script>
+<script type="text/plain" class="checks">[
+  ['Make .grid a grid with 7 equal columns', t => { const c = t.all('.cell').map(t.box); return c[0].top === c[6].top && c[7].top > c[0].top && Math.abs(c[7].left - c[0].left) < 1 && Math.abs(c[0].width - c[6].width) < 1; }],
+  ['Leave a gap of 2px or more between the days', t => { const c = t.all('.cell').map(t.box); return c[0].top === c[1].top && c[1].left - c[0].right >= 1.9 && c[7].top - c[0].bottom >= 1.9; }],
+  ['Make each day square with aspect-ratio: 1', t => { const b = t.box('.cell'); return b.width > 20 && Math.abs(b.width - b.height) < 2; }],
+  ['Centre the numbers. Make .cell a grid too, with place-items: center', t => /grid|flex/.test(t.css('.cell', 'display')) && t.css('.cell', 'alignItems') === 'center' && (t.css('.cell', 'justifyItems') === 'center' || t.css('.cell', 'justifyContent') === 'center')],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">repeat(7, 1fr)</code>. Squares, Circles and Wall are all this same grid with different rules for <code>.cell</code>.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

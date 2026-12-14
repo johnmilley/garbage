@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The whole app</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="13-whole-app">
+<main>
+<h1>The whole app</h1>
+<p>You have met every piece. Now put them together: a schedule, the next pickup, a calendar, a choice of style, and a memory. The HTML, CSS and small helpers are done. There are four jobs in the JavaScript, each from a lesson you have finished.</p>
+
+<section class="play" data-base data-tab="js" data-date="2027-01-12" data-store data-tall data-check-saved='{"style":"circles"}'>
+<h2>Your turn</h2>
+<p>Do one job at a time and watch the result. Stuck? The lesson number is beside each job.</p>
+<script type="text/plain" class="html">
+<div class="card" id="card">
+  <h1>Next pickup</h1>
+  <p class="when" id="when"></p>
+  <p class="date" id="date"></p>
+  <span class="chip" id="chip"></span>
+
+  <h2>January 2027</h2>
+  <div class="grid" id="grid"></div>
+  <br>
+  <button data-style="squares">Squares</button>
+  <button data-style="circles">Circles</button>
+</div>
+</script>
+<script type="text/plain" class="css">
+.circles .cell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.circles .chip {
+  border-radius: 99px;
+}
+</script>
+<script type="text/plain" class="js">
+// JOB 1 (lesson 6)
+// Return the first pickup that is today or later.
+function findNextPickup() {
+  return pickups[0];
+}
+
+// JOB 2 (lesson 8)
+// Add the empty boxes, then colour the pickup days.
+function renderCalendar() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  for (let day = 1; day <= 31; day++) {
+    const date = toDateText(new Date(2027, 0, day));
+    const cell = document.createElement('span');
+    cell.className = 'cell';
+    cell.textContent = day;
+    if (date === today) {
+      cell.classList.add('today');
+    }
+    grid.append(cell);
+  }
+}
+
+// JOB 3 (lesson 11)
+// Start with the saved style, if there is one.
+let calendarStyle = 'squares';
+
+function render() {
+  renderNextPickup(findNextPickup());
+  renderCalendar();
+
+  const card = document.getElementById('card');
+  card.className = `card ${calendarStyle}`;
+}
+
+// JOB 4 (lesson 9)
+// When a button is tapped, change calendarStyle,
+// save it, and render.
+
+render();
+</script>
+<script type="text/plain" class="solution js">
+function findNextPickup() {
+  return pickups.find(pickup => pickup.date >= today);
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(2027, 0, 1);
+  for (let box = 0; box < firstDay.getDay(); box++) {
+    grid.append(document.createElement('span'));
+  }
+
+  for (let day = 1; day <= 31; day++) {
+    const date = toDateText(new Date(2027, 0, day));
+    const cell = document.createElement('span');
+    cell.className = 'cell';
+    cell.textContent = day;
+    if (date === today) {
+      cell.classList.add('today');
+    }
+
+    const pickup = pickups.find(
+      pickup => pickup.date === date
+    );
+    if (pickup) {
+      cell.classList.add(pickup.type);
+    }
+
+    grid.append(cell);
+  }
+}
+
+const savedStyle = localStorage.getItem('style');
+let calendarStyle = savedStyle || 'squares';
+
+function render() {
+  renderNextPickup(findNextPickup());
+  renderCalendar();
+
+  const card = document.getElementById('card');
+  card.className = `card ${calendarStyle}`;
+}
+
+const buttons = document.querySelectorAll('button');
+
+for (const button of buttons) {
+  button.onclick = () => {
+    calendarStyle = button.dataset.style;
+    localStorage.setItem('style', calendarStyle);
+    render();
+  };
+}
+
+render();
+</script>
+<script type="text/plain" class="given js">
+const TYPE_LABELS = {
+  fibres: 'Fibres',
+  containers: 'Containers',
+};
+
+const pickups = [
+  { date: '2027-01-08', type: 'containers' },
+  { date: '2027-01-15', type: 'fibres' },
+  { date: '2027-01-22', type: 'containers' },
+  { date: '2027-01-29', type: 'fibres' },
+  { date: '2027-02-05', type: 'containers' },
+  { date: '2027-02-12', type: 'fibres' },
+];
+
+function twoDigits(number) {
+  return String(number).padStart(2, '0');
+}
+
+function toDateText(date) {
+  const year = date.getFullYear();
+  const month = twoDigits(date.getMonth() + 1);
+  const day = twoDigits(date.getDate());
+  return `${year}-${month}-${day}`;
+}
+
+function fromDateText(text) {
+  const [year, month, day] = text.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function dayAfter(dateText) {
+  const date = fromDateText(dateText);
+  date.setDate(date.getDate() + 1);
+  return toDateText(date);
+}
+
+const today = toDateText(new Date());
+
+function dayWord(pickupDate) {
+  if (pickupDate === today) {
+    return 'Today';
+  }
+  if (pickupDate === dayAfter(today)) {
+    return 'Tomorrow';
+  }
+  const date = fromDateText(pickupDate);
+  return date.toLocaleDateString('en-CA', {
+    weekday: 'long',
+  });
+}
+
+function renderNextPickup(pickup) {
+  const when = document.getElementById('when');
+  const date = document.getElementById('date');
+  const chip = document.getElementById('chip');
+
+  if (!pickup) {
+    when.textContent = 'No dates left';
+    date.textContent = '';
+    chip.textContent = '';
+    return;
+  }
+
+  when.textContent = dayWord(pickup.date);
+  date.textContent = pickup.date;
+  chip.textContent = TYPE_LABELS[pickup.type];
+  chip.className = `chip ${pickup.type}`;
+}
+</script>
+<script type="text/plain" class="checks">[
+  ['Job 1: on January 12, the card shows Fibres on January 15', t => t.text('#date') === '2027-01-15' && t.text('#chip') === 'Fibres'],
+  ['Job 2: January 1 is in the Friday column', t => [...t.el('#grid').children].findIndex(c => c.textContent.trim() === '1') === 5],
+  ['Job 2: the four pickup days are coloured', t => t.all('.cell.containers').map(c => c.textContent).join() === '8,22' && t.all('.cell.fibres').map(c => c.textContent).join() === '15,29'],
+  ['Job 3: if circles was saved last time, the app opens with circles', t => t.el('#card').classList.contains('circles')],
+  ['Job 4: tapping Circles changes the calendar, and Squares changes it back', t => { t.click('[data-style=circles]'); const on = t.el('#card').classList.contains('circles'); t.click('[data-style=squares]'); return on && !t.el('#card').classList.contains('circles'); }],
+  ["Job 4: the choice is saved under 'style'", t => { localStorage.clear(); t.click('[data-style=circles]'); const saved = localStorage.getItem('style'); t.click('[data-style=squares]'); return saved === 'circles'; }],
+]</script>
+</section>
+
+<h2>Now read the real thing</h2>
+<p>Open <code>index.html</code> in a text editor. It is long, but most of that is the schedule itself. You know the parts now:</p>
+<table>
+  <tr><th>Search for</th><th>What it does</th><th>Lesson</th></tr>
+  <tr><td><code class="find">:root {</code></td><td>Names for all the colours, light and dark</td><td>3</td></tr>
+  <tr><td><code class="find">id="data"</code></td><td>The schedule and the addresses, as JSON</td><td>6, 11</td></tr>
+  <tr><td><code class="find">function pickupsFor</code></td><td>The pickups for one address</td><td>6</td></tr>
+  <tr><td><code class="find">function render()</code></td><td>Draws the “Next pickup” card</td><td>5, 7, 9</td></tr>
+  <tr><td><code class="find">function renderCalendar</code></td><td>Decides which months to draw</td><td>8, 9</td></tr>
+  <tr><td><code class="find">function renderMonth</code></td><td>Draws one month</td><td>8</td></tr>
+  <tr><td><code class="find">function renderList</code></td><td>Draws the List style</td><td>6, 8</td></tr>
+  <tr><td><code class="find">function applyShades</code></td><td>Changes the shades in Customize</td><td>3, 9</td></tr>
+</table>
+
+<h2>Ideas to try next</h2>
+<ul>
+  <li>Show how many days are left until the next pickup.</li>
+  <li>Make a new calendar style of your own.</li>
+  <li>Add a button that shows only Containers days.</li>
+  <li>Make an app for something else with dates: a team’s games, or library books.</li>
+</ul>
+<p>Work on a copy of the file, so you can always go back.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

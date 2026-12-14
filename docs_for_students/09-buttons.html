@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buttons that change the page</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="09-buttons">
+<main>
+<h1>Buttons that change the page</h1>
+<p>When someone taps a button, the browser tells your code. That is called an <b>event</b>. You say which function to run:</p>
+<pre data-lang="js">
+button.onclick = () =&gt; {
+  console.log('tapped!');
+};
+</pre>
+<p>Here is the idea that keeps the whole app tidy. Don’t change the page bit by bit. Instead:</p>
+<ol>
+  <li>Keep what is true right now in a variable. This is the <b>state</b>.</li>
+  <li>Write one function, <code>render()</code>, that draws the page from the state.</li>
+  <li>When something happens, change the state, then call <code>render()</code>.</li>
+</ol>
+
+<section class="play" data-base data-tab="js">
+<h2>Try it</h2>
+<p>Tap the buttons in the result. Then add a third shape with its own button in the HTML and its own rule in the CSS.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <button data-shape="square">Squares</button>
+  <button data-shape="circle">Circles</button>
+  <p id="day">15</p>
+</div>
+</script>
+<script type="text/plain" class="css">
+#day {
+  width: 90px;
+  height: 90px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  background: #5fb4d6;
+}
+
+#day.circle {
+  border-radius: 50%;
+}
+</script>
+<script type="text/plain" class="js">
+// The state
+let shape = 'square';
+
+// Draw the page from the state
+function render() {
+  const day = document.getElementById('day');
+  day.className = shape;
+}
+
+// Change the state, then draw again
+const buttons = document.querySelectorAll('button');
+
+for (const button of buttons) {
+  button.onclick = () => {
+    shape = button.dataset.shape;
+    render();
+    console.log('shape is now', shape);
+  };
+}
+
+render();
+</script>
+</section>
+
+<h2>Choosing between two things</h2>
+<p>There is a short way to pick one of two values. Read the <code>?</code> as “then” and the <code>:</code> as “otherwise”:</p>
+<pre data-lang="js">
+const label = isOpen ? 'Close' : 'Open';
+</pre>
+<p>And <code>!</code> means “not”, so <code>isOpen = !isOpen</code> flips between true and false.</p>
+
+<section class="play" data-base data-tab="js">
+<h2>Your turn</h2>
+<p>Make the app’s <b>Full year</b> button. It shows every month, then turns into <b>This month</b> to go back.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <div id="months"></div>
+  <button id="year-toggle" aria-expanded="false">
+    Full year
+  </button>
+</div>
+</script>
+<script type="text/plain" class="js">
+let showFullYear = false;
+
+const months = document.getElementById('months');
+const toggle = document.getElementById('year-toggle');
+
+function render() {
+  // 1. When showFullYear is true, use all of monthNames.
+  const shownMonths = monthNames.slice(0, 1);
+
+  months.innerHTML = '';
+  for (const name of shownMonths) {
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    months.append(heading);
+  }
+
+  // 2. Change the words on the button to match.
+}
+
+// 3. When the button is tapped, flip showFullYear
+//    and render.
+
+render();
+</script>
+<script type="text/plain" class="solution js">
+let showFullYear = false;
+
+const months = document.getElementById('months');
+const toggle = document.getElementById('year-toggle');
+
+function render() {
+  const shownMonths = showFullYear
+    ? monthNames
+    : monthNames.slice(0, 1);
+
+  months.innerHTML = '';
+  for (const name of shownMonths) {
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    months.append(heading);
+  }
+
+  toggle.textContent = showFullYear
+    ? 'This month'
+    : 'Full year';
+  toggle.setAttribute('aria-expanded', showFullYear);
+}
+
+toggle.onclick = () => {
+  showFullYear = !showFullYear;
+  render();
+};
+
+render();
+</script>
+<script type="text/plain" class="given js">
+const monthNames = [
+  'January', 'February', 'March', 'April',
+  'May', 'June', 'July', 'August',
+  'September', 'October', 'November', 'December',
+];
+</script>
+<script type="text/plain" class="checks">[
+  ['Tapping the button shows all 12 months', t => { const before = t.all('#months h2').length; t.click('#year-toggle'); const after = t.all('#months h2').length; t.click('#year-toggle'); return before === 1 && after === 12; }],
+  ['The button then says This month', t => { t.click('#year-toggle'); const now = t.text('#year-toggle'); t.click('#year-toggle'); return now === 'This month'; }],
+  ['Tapping again goes back to one month and Full year', t => { t.click('#year-toggle'); const mid = t.all('#months h2').length; t.click('#year-toggle'); return mid === 12 && t.all('#months h2').length === 1 && t.text('#year-toggle') === 'Full year'; }],
+  ["For people using a screen reader, aria-expanded changes to true and back. Try toggle.setAttribute('aria-expanded', showFullYear)", t => { t.click('#year-toggle'); const open = t.el('#year-toggle').getAttribute('aria-expanded'); t.click('#year-toggle'); return open === 'true' && t.el('#year-toggle').getAttribute('aria-expanded') === 'false'; }],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">showFullYear = !showFullYear</code>. Then search for <code class="find">function render()</code> and count how many places call it.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

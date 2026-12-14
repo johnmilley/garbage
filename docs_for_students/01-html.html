@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML: what is on the page</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="01-html">
+<main>
+<h1>HTML: what is on the page</h1>
+<p>A web page is text with labels around it. The labels are called <b>tags</b>, and the language is <b>HTML</b>. A tag tells the browser what a piece of text <em>is</em>: a heading, a paragraph, a button.</p>
+<pre data-lang="html">&lt;p class="date"&gt;Friday, January 8&lt;/p&gt;</pre>
+<ul>
+  <li><code>&lt;p&gt;</code> opens a paragraph and <code>&lt;/p&gt;</code> closes it. The slash means “end”.</li>
+  <li><code>class="date"</code> is a nickname. You can give many things the same class, and use it later to style them.</li>
+  <li><code>id="when"</code> is a name that only one thing on the page may have. JavaScript uses it to find that one thing.</li>
+  <li>Tags go inside other tags, like boxes in boxes. A <code>&lt;div&gt;</code> is a plain box for holding other things.</li>
+</ul>
+
+<section class="play" data-base>
+<h2>Try it</h2>
+<p>This is the top of the garbage app. Change the words and watch the result. Then delete one closing tag, such as <code>&lt;/h1&gt;</code>, and see what the browser does.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Next pickup</h1>
+  <p class="when">Tomorrow</p>
+  <p class="date">Friday, January 8</p>
+  <span class="chip containers">Containers</span>
+</div>
+</script>
+</section>
+
+<section class="play" data-base>
+<h2>Your turn</h2>
+<p>Build the card yourself. The style is ready; it only needs the right tags and classes. The list ticks itself off as you go.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p class="when">Today</p>
+  Tuesday, December 15
+</div>
+</script>
+<script type="text/plain" class="solution html">
+<div class="card">
+  <h1>Next pickup</h1>
+  <p class="when">Today</p>
+  <p class="date" id="date">Tuesday, December 15</p>
+  <span class="chip fibres">Fibres</span>
+</div>
+</script>
+<script type="text/plain" class="checks">[
+  ['Above “Today”, add an h1 that says Next pickup', t => /^next pickup$/i.test(t.text('.card h1')) && t.box('h1').top < t.box('.when').top],
+  ['Put the date in a p with class="date"', t => t.text('.card p.date').includes('December 15')],
+  ['Give that p an id of date as well', t => t.el('#date').classList.contains('date')],
+  ['Under the date, add a span with class="chip fibres" that says Fibres', t => t.text('.card span.chip.fibres') === 'Fibres' && t.box('.chip').top > t.box('.date').top],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Open <a href="../index.html">the app</a>’s file, <code>index.html</code>, in a text editor and search for <code class="find">id="card"</code>. The paragraphs there are empty, because JavaScript fills them in. You will do that in lesson 5.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

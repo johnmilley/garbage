@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour names and dark mode</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="03-colours">
+<main>
+<h1>Colour names and dark mode</h1>
+<p>The app uses the same blue in many places. If you typed <code>#5fb4d6</code> in every one, changing it would be a chore. Instead you give the colour a name once, and use the name.</p>
+<pre data-lang="css">
+/* Name it. */
+:root {
+  --containers: #5fb4d6;
+}
+
+/* Use it. */
+.containers {
+  background: var(--containers);
+}
+</pre>
+<p>These are called <b>CSS variables</b>. <code>:root</code> means the whole page. They also make dark mode easy: when the phone is dark, you only change what the names stand for.</p>
+<pre data-lang="css">
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #13242f;
+  }
+}
+</pre>
+
+<section class="play" data-tweak data-dark data-tab="css">
+<h2>Try it</h2>
+<p>Change a colour and see every place that uses it change together. Then press <b>Dark mode</b> above the result.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p class="when">Friday</p>
+  <span class="chip containers">Containers</span>
+  <span class="chip fibres">Fibres</span>
+</div>
+</script>
+<script type="text/plain" class="css">
+:root {
+  --page: #eaf1f5;
+  --card: #ffffff;
+  --text: #10263a;
+  --fibres: #d9b382;
+  --containers: #5fb4d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0c1820;
+    --card: #13242f;
+    --text: #eeeeee;
+  }
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+}
+
+.card {
+  background: var(--card);
+}
+
+.fibres {
+  background: var(--fibres);
+}
+
+.containers {
+  background: var(--containers);
+}
+</script>
+<script type="text/plain" class="given css">
+body {
+  font-family: sans-serif;
+}
+
+.card {
+  padding: 20px;
+}
+
+.when {
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 8px 16px;
+  color: #10263a;
+}
+</script>
+</section>
+
+<h2>Can people read it?</h2>
+<p>Dark letters on a dark colour are hard to read, above all for older eyes or in bright sun. <b>Contrast</b> measures the difference between the letters and what is behind them, from 1 (invisible) to 21 (black on white). Aim for at least <b>4.5</b>.</p>
+
+<section class="play" data-dark data-tab="css">
+<h2>Your turn</h2>
+<p>Someone chose a dark brown for Fibres, and now nobody can read it. Fix the lettering, then give the card a dark mode. The contrast is shown under the result.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p class="when">Tuesday</p>
+  <span class="chip fibres">Fibres</span>
+</div>
+</script>
+<script type="text/plain" class="css">
+:root {
+  --card: #ffffff;
+  --text: #10263a;
+  --fibres: #75511f;
+  --fibres-text: #4a3218;
+}
+
+/* Add dark mode here. */
+
+.card {
+  background: var(--card);
+  color: var(--text);
+}
+
+.fibres {
+  background: var(--fibres);
+  color: var(--fibres-text);
+}
+</script>
+<script type="text/plain" class="solution css">
+:root {
+  --card: #ffffff;
+  --text: #10263a;
+  --fibres: #75511f;
+  --fibres-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #13242f;
+    --text: #eeeeee;
+  }
+}
+
+.card {
+  background: var(--card);
+  color: var(--text);
+}
+
+.fibres {
+  background: var(--fibres);
+  color: var(--fibres-text);
+}
+</script>
+<script type="text/plain" class="given css">
+body {
+  font-family: sans-serif;
+}
+
+.card {
+  padding: 20px;
+}
+
+.when {
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+</script>
+<script type="text/plain" class="given js">
+// Shows the chip's contrast, and updates it as you edit.
+const chip = document.querySelector('.chip');
+const note = document.createElement('p');
+document.body.append(note);
+
+// How bright a colour looks to our eyes, from 0 to 1.
+function brightness(colour) {
+  const [red, green, blue] = colour
+    .match(/[\d.]+/g)
+    .map(amount => ((amount / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+setInterval(() => {
+  const style = getComputedStyle(chip);
+  const letters = brightness(style.color);
+  const behind = brightness(style.backgroundColor);
+  const lighter = Math.max(letters, behind);
+  const darker = Math.min(letters, behind);
+  const contrast = (lighter + 0.05) / (darker + 0.05);
+  const verdict =
+    contrast >= 4.5 ? 'easy to read' : 'too low';
+  note.textContent =
+    `Fibres contrast: ${contrast.toFixed(1)} (${verdict})`;
+}, 200);
+</script>
+<script type="text/plain" class="checks">[
+  ['Change --fibres-text so the Fibres lettering has a contrast of 4.5 or more. Keep the brown.', t => t.css('.fibres', 'backgroundColor') === 'rgb(117, 81, 31)' && t.contrast('.fibres') >= 4.5],
+  ['In light mode, leave the card white', t => t.css('.card', 'backgroundColor') === 'rgb(255, 255, 255)'],
+  ['Add dark mode: make --card #13242f', t => t.dark(() => t.css('.card', 'backgroundColor')) === 'rgb(19, 36, 47)'],
+  ['In dark mode, make --text light enough to read on the card', t => t.dark(() => t.css('.card', 'backgroundColor') === 'rgb(19, 36, 47)' && t.contrast('.when') >= 4.5)],
+]</script>
+</section>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">--fibres-text</code>. The Customize box lets people pick a darker shade, and the app switches the lettering to white when the shade needs it. Search for <code class="find">const SHADE_STEPS</code> to see how.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

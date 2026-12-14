@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remembering things</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lesson="11-remembering">
+<main>
+<h1>Remembering things</h1>
+<p>Variables vanish when the page closes. To remember someone’s address, the app uses <b>localStorage</b>: a small notebook the browser keeps for each website, on that device only.</p>
+<pre data-lang="js">
+// Write it down.
+localStorage.setItem('colour', 'blue');
+
+// Read it, even next week.
+localStorage.getItem('colour')
+// 'blue'
+
+localStorage.getItem('size')
+// null: never saved
+</pre>
+<p>It can only hold text. To save an object, turn it into text with <b>JSON</b>, and turn it back when you read it:</p>
+<pre data-lang="js">
+JSON.stringify({ day: '1' })
+// '{"day":"1"}'
+
+JSON.parse('{"day":"1"}')
+// { day: '1' }
+</pre>
+
+<section class="play" data-base data-tab="js" data-store>
+<h2>Try it</h2>
+<p>Tap <b>Add one</b> a few times, then press <b>Close and reopen the page</b>. One number survives. Why doesn’t the other?</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <p>In a variable: <b id="variable"></b></p>
+  <p>In localStorage: <b id="stored"></b></p>
+  <button id="add">Add one</button>
+</div>
+</script>
+<script type="text/plain" class="js">
+let count = 0;
+
+function storedCount() {
+  return Number(localStorage.getItem('count'));
+}
+
+function render() {
+  const variable = document.getElementById('variable');
+  variable.textContent = count;
+
+  const stored = document.getElementById('stored');
+  stored.textContent = storedCount();
+}
+
+const addButton = document.getElementById('add');
+
+addButton.onclick = () => {
+  count = count + 1;
+  localStorage.setItem('count', storedCount() + 1);
+  render();
+};
+
+render();
+</script>
+</section>
+
+<h2>When it goes wrong</h2>
+<p>Saved text can be missing or damaged, and then <code>JSON.parse</code> stops your program with an error. <code>try</code> and <code>catch</code> let you carry on:</p>
+<pre data-lang="js">
+try {
+  return JSON.parse(savedText);
+} catch {
+  // Carry on as if nothing had been saved.
+  return null;
+}
+</pre>
+
+<section class="play" data-base data-tab="js" data-store>
+<h2>Your turn</h2>
+<p>Make the page remember the address. Test it with <b>Close and reopen the page</b>.</p>
+<script type="text/plain" class="html">
+<div class="card">
+  <h1>Your address</h1>
+  <p class="when" id="address"></p>
+  <br>
+  <button id="maple">12 Maple St</button>
+  <button id="birch">2 Birch Rd</button>
+</div>
+</script>
+<script type="text/plain" class="js">
+function saveHome(home) {
+  // 1. Write home into localStorage, under the name 'home'.
+}
+
+function loadHome() {
+  // 2. Read it back. Return null if there is nothing there,
+  //    or if it is damaged.
+  return null;
+}
+
+function render() {
+  const home = loadHome();
+  const address = document.getElementById('address');
+  address.textContent = home ? home.address : 'Not chosen';
+}
+
+const mapleButton = document.getElementById('maple');
+const birchButton = document.getElementById('birch');
+
+mapleButton.onclick = () => {
+  saveHome({ address: '12 Maple St', day: '1' });
+  render();
+};
+
+birchButton.onclick = () => {
+  saveHome({ address: '2 Birch Rd', day: '4' });
+  render();
+};
+
+render();
+</script>
+<script type="text/plain" class="solution js">
+function saveHome(home) {
+  localStorage.setItem('home', JSON.stringify(home));
+}
+
+function loadHome() {
+  try {
+    return JSON.parse(localStorage.getItem('home'));
+  } catch {
+    return null;
+  }
+}
+
+function render() {
+  const home = loadHome();
+  const address = document.getElementById('address');
+  address.textContent = home ? home.address : 'Not chosen';
+}
+
+const mapleButton = document.getElementById('maple');
+const birchButton = document.getElementById('birch');
+
+mapleButton.onclick = () => {
+  saveHome({ address: '12 Maple St', day: '1' });
+  render();
+};
+
+birchButton.onclick = () => {
+  saveHome({ address: '2 Birch Rd', day: '4' });
+  render();
+};
+
+render();
+</script>
+<script type="text/plain" class="checks">[
+  ["saveHome puts the address in localStorage under 'home', as JSON", t => { localStorage.clear(); saveHome({ address: '9 Test Rd', day: '3' }); return JSON.parse(localStorage.getItem('home')).day === '3'; }],
+  ['loadHome gives back the same object', t => { saveHome({ address: '9 Test Rd', day: '3' }); const home = loadHome(); return home.address === '9 Test Rd' && home.day === '3'; }],
+  ['Tapping a button shows that address', t => { t.click('#birch'); return t.text('#address') === '2 Birch Rd'; }],
+  ['loadHome gives null when nothing is saved', t => { saveHome({ address: 'x', day: '1' }); const some = loadHome(); localStorage.clear(); return some.address === 'x' && loadHome() === null; }],
+  ['If the saved text is damaged, loadHome gives null and does not crash', t => { saveHome({ address: 'x', day: '1' }); const some = loadHome(); localStorage.setItem('home', '{oops'); return some.address === 'x' && loadHome() === null; }],
+]</script>
+</section>
+
+<p>The address stays on the person’s own phone. It is never sent anywhere, and that is a good habit: don’t collect what you don’t need.</p>
+
+<h2>In the real app</h2>
+<p>Search <code>index.html</code> for <code class="find">const store</code>. All its saving and loading goes through those two small functions.</p>
+</main>
+<script src="lessons.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
