@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corner Brook Garbage Collection Schedule</title>
+<title>Corner Brook Garbage and Recycling Schedule</title>
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -48,7 +48,12 @@
   .results button { text-align: left; font: inherit; padding: 10px 14px; cursor: pointer;
     border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--text); }
   .results button:hover, .results button:focus { border-color: var(--accent); outline: none; }
-  .title { font-size: 1.1em; font-weight: 700; margin: 0 0 16px; }
+  /* Cinzel (SIL Open Font License), close to the lettering in the city's logo. Holds only the title's letters:
+     if the title's wording changes, fetch it again from fonts.googleapis.com/css2?family=Cinzel:wght@600&text=... */
+  @font-face { font-family: Cinzel; font-weight: 600; src: url(data:font/woff2;base64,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) format("woff2"); }
+  .title { font-family: Cinzel, "Trajan Pro", Georgia, serif; font-weight: 600; line-height: 1.2; margin: 0 0 16px; text-align: left; }
+  .title span { display: block; font-size: min(1.15em, 4.8vw); }  /* stays on one line on narrow phones */
+  .title span:first-child { font-size: 2em; }
   .calfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .8em; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
   .dot.S { background: none; border: 2px solid var(--spc); }
@@ -87,7 +92,7 @@
 </head>
 <body>
 <main>
-  <p class="title">Corner Brook Garbage Collection Schedule</p>
+  <p class="title"><span>Corner Brook</span> <span>Garbage and Recycling Schedule</span></p>
   <section id="setup" class="hidden">
     <h1>Your address</h1>
     <input id="q" type="search" placeholder="e.g. 12 Main St" autocomplete="off" autocapitalize="characters">
@@ -113,7 +118,8 @@
     </div>
     <footer>
       <div><span id="addr"></span> · Day <span id="day"></span> · <button class="link" id="change">Address</button></div>
-      <div><span id="coverage"></span> · <a href="https://www.cornerbrook.com/city-services/garbage-and-recycling/" target="_blank" rel="noopener">City's garbage page</a></div>
+      <div><span id="coverage"></span></div>
+      <div>For most up-to-date and accurate data, refer to the city of Corner Brook's official <a href="https://www.cornerbrook.com/city-services/garbage-and-recycling/" target="_blank" rel="noopener">Garbage and Recycling page</a></div>
       
       <div id="status"></div>
     </footer>
